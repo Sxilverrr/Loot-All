@@ -50,15 +50,20 @@ dependencies {
     mappings(loom.officialMojangMappings())
     "neoForge"("net.neoforged:neoforge:${common.mod.dep("neoforge_loader")}")
 
-    compileOnly("org.appliedenergistics:appliedenergistics2:19.2.17")
-    compileOnly("mekanism:Mekanism:1.21.1-10.7.19.85")
-    compileOnly("maven.modrinth:pretty-pipes:lrhbGGSe")
-    compileOnly("org.jgrapht:jgrapht-core:1.5.2")
-    compileOnly("curse.maven:projecte-226410:6611984")
-    compileOnly("curse.maven:refined-storage-243076:8211701")
-    compileOnly("curse.maven:lootr-361276:8333694")
-    compileOnly("curse.maven:toms-storage-378609:7917007")
-    compileOnly("curse.maven:simple-storage-network-268495:8175604")
+    if (stonecutter.eval(minecraft, ">=1.21.11")) {
+        compileOnly("maven.modrinth:lootr:TBkxTN54")
+        compileOnly("maven.modrinth:toms-storage:Cl6WdkOf")
+    } else {
+        compileOnly("org.appliedenergistics:appliedenergistics2:19.2.17")
+        compileOnly("mekanism:Mekanism:1.21.1-10.7.19.85")
+        compileOnly("maven.modrinth:pretty-pipes:lrhbGGSe")
+        compileOnly("org.jgrapht:jgrapht-core:1.5.2")
+        compileOnly("curse.maven:projecte-226410:6611984")
+        compileOnly("curse.maven:refined-storage-243076:8211701")
+        compileOnly("curse.maven:lootr-361276:8333694")
+        compileOnly("curse.maven:toms-storage-378609:7917007")
+        compileOnly("curse.maven:simple-storage-network-268495:8175604")
+    }
 
     commonBundle(project(common.path, "namedElements")) { isTransitive = false }
     shadowBundle(project(common.path, "transformProductionNeoForge")) { isTransitive = false }
@@ -68,6 +73,13 @@ loom {
     runConfigs.all {
         isIdeConfigGenerated = true
         runDir = "../../../run"
+    }
+}
+
+if (stonecutter.eval(minecraft, ">=1.21.11")) {
+    sourceSets.main {
+        java.exclude(listOf("AppliedEnergistics", "Mekanism", "PrettyPipes", "ProjectE", "RefinedStorage", "SimpleStorageNetwork")
+            .map { "**/compat/${it}Compat.java" })
     }
 }
 
@@ -94,6 +106,9 @@ tasks.shadowJar {
 }
 
 tasks.processResources {
+    if (stonecutter.eval(minecraft, ">=1.21.9")) {
+        exclude("pack.mcmeta")
+    }
     properties(listOf("META-INF/neoforge.mods.toml", "pack.mcmeta"),
         "id" to mod.id,
         "name" to mod.name,

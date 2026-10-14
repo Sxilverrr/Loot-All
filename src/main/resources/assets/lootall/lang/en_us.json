@@ -1,5 +1,6 @@
 {
   "key.categories.lootall": "Loot All",
+  "key.category.lootall.lootall": "Loot All",
   "key.lootall.loot_all": "Loot Nearby Containers",
   "key.lootall.set_transfer_target": "Set Transfer Target",
   "message.lootall.looted": "Looted %1$s %2$s from %3$s %4$s",

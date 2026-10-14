@@ -7,6 +7,10 @@ import com.sxilverr.lootall.core.LootFilter;
 import com.sxilverr.lootall.platform.LootPlatform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+//? if >=1.21.11 {
+/*import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+*///?}
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -192,7 +196,12 @@ public final class LootAllHandler {
             LootPlatform.INSTANCE.sendFeedback(player, message, transferName);
         }
         if (LootConfig.playSound && result.containers > 0) {
+            //? if >=1.21.11 {
+            /*player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.ITEM_PICKUP),
+                    SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(), 1.0F, 1.0F, player.getRandom().nextLong()));
+            *///?} else {
             player.playNotifySound(SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 1.0F, 1.0F);
+            //?}
         }
     }
 

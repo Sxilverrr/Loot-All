@@ -10,6 +10,7 @@ import com.sxilverr.lootall.network.SetItemTargetPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +21,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+//? if >=1.21.11 {
+/*import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+*///?} else {
 import net.neoforged.neoforge.network.PacketDistributor;
+//?}
 
 @EventBusSubscriber(modid = Config.MOD_ID, value = Dist.CLIENT)
 public class ClientForgeEvents {
@@ -32,15 +37,15 @@ public class ClientForgeEvents {
         }
         TransferFeedback.tick();
         while (KeyBindings.LOOT_ALL.consumeClick()) {
-            PacketDistributor.sendToServer(new LootAllPacket());
+            send(new LootAllPacket());
         }
         if (LootConfig.enableLootingTransfer) {
             while (KeyBindings.SET_TRANSFER_TARGET.consumeClick()) {
                 HitResult hit = mc.hitResult;
                 if (hit instanceof BlockHitResult blockHit && hit.getType() == HitResult.Type.BLOCK) {
-                    PacketDistributor.sendToServer(new SetBlockTargetPacket(blockHit.getBlockPos()));
+                    send(new SetBlockTargetPacket(blockHit.getBlockPos()));
                 } else {
-                    PacketDistributor.sendToServer(new ClearTargetPacket());
+                    send(new ClearTargetPacket());
                 }
             }
         }
@@ -51,7 +56,11 @@ public class ClientForgeEvents {
         if (!LootConfig.enableLootingTransfer) {
             return;
         }
+        //? if >=1.21.9 {
+        /*if (!KeyBindings.SET_TRANSFER_TARGET.matches(event.getKeyEvent())) {
+        *///?} else {
         if (!KeyBindings.SET_TRANSFER_TARGET.matches(event.getKeyCode(), event.getScanCode())) {
+        //?}
             return;
         }
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)) {
@@ -63,6 +72,14 @@ public class ClientForgeEvents {
         }
         ItemStack stack = slot.getItem();
         ResourceLocation item = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        PacketDistributor.sendToServer(new SetItemTargetPacket(item));
+        send(new SetItemTargetPacket(item));
+    }
+
+    private static void send(CustomPacketPayload payload) {
+        //? if >=1.21.11 {
+        /*ClientPacketDistributor.sendToServer(payload);
+        *///?} else {
+        PacketDistributor.sendToServer(payload);
+        //?}
     }
 }

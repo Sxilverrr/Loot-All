@@ -63,7 +63,7 @@ public final class TransferService {
         if (!LootConfig.enableLootingTransfer || !platform.canTransfer(player)) {
             return null;
         }
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = Compat.level(player).getServer();
         if (server == null) {
             return null;
         }
@@ -97,7 +97,7 @@ public final class TransferService {
     }
 
     public static void setBlockTarget(ServerPlayer player, BlockPos pos) {
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = Compat.level(player).getServer();
         if (server == null || !allowed(player)) {
             return;
         }
@@ -113,7 +113,7 @@ public final class TransferService {
     }
 
     public static void setItemTarget(ServerPlayer player, ResourceLocation id) {
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = Compat.level(player).getServer();
         if (server == null || !allowed(player)) {
             return;
         }
@@ -128,7 +128,7 @@ public final class TransferService {
     }
 
     public static void clearTarget(ServerPlayer player) {
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = Compat.level(player).getServer();
         if (server == null) {
             return;
         }
@@ -145,7 +145,9 @@ public final class TransferService {
     }
 
     private static Item item(ResourceLocation id) {
-        //? if >=1.20 {
+        //? if >=1.21.2 {
+        /*return BuiltInRegistries.ITEM.getValue(id);
+        *///?} else if >=1.20 {
         return BuiltInRegistries.ITEM.get(id);
         //?} else {
         /*return Registry.ITEM.get(id);*/

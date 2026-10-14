@@ -19,6 +19,15 @@ import net.minecraft.world.level.saveddata.SavedData;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+//? if >=1.21.5 {
+/*import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.saveddata.SavedDataType;
+
+import java.util.List;
+*///?}
 
 public class TransferData extends SavedData {
     private static final String NAME = "lootall_transfer";
@@ -58,6 +67,36 @@ public class TransferData extends SavedData {
 
     private final Map<UUID, Target> targets = new HashMap<>();
 
+    //? if >=1.21.5 {
+    /*private record Entry(UUID player, Target target) {
+    }
+
+    private static final MapCodec<ItemTarget> ITEM_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            ResourceLocation.CODEC.fieldOf("item").forGetter(ItemTarget::item)
+    ).apply(i, ItemTarget::new));
+
+    private static final MapCodec<BlockTarget> BLOCK_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            Level.RESOURCE_KEY_CODEC.fieldOf("dimension").forGetter(BlockTarget::dimension),
+            Codec.INT.fieldOf("x").forGetter(target -> target.pos().getX()),
+            Codec.INT.fieldOf("y").forGetter(target -> target.pos().getY()),
+            Codec.INT.fieldOf("z").forGetter(target -> target.pos().getZ())
+    ).apply(i, (dimension, x, y, z) -> new BlockTarget(dimension, new BlockPos(x, y, z))));
+
+    private static final Codec<Entry> ENTRY_CODEC = RecordCodecBuilder.create(i -> i.group(
+            UUIDUtil.CODEC.fieldOf("player").forGetter(Entry::player),
+            Codec.STRING.<Target>dispatchMap("type", target -> target instanceof ItemTarget ? "item" : "block",
+                    type -> "item".equals(type) ? ITEM_CODEC : BLOCK_CODEC).forGetter(Entry::target)
+    ).apply(i, Entry::new));
+
+    private static final Codec<TransferData> CODEC = ENTRY_CODEC.listOf().fieldOf("targets").codec().xmap(entries -> {
+        TransferData data = new TransferData();
+        entries.forEach(entry -> data.targets.put(entry.player(), entry.target()));
+        return data;
+    }, data -> data.targets.entrySet().stream().map(e -> new Entry(e.getKey(), e.getValue())).toList());
+
+    private static final SavedDataType<TransferData> TYPE = new SavedDataType<>(NAME, TransferData::new, CODEC, null);
+    *///?}
+
     //? if <1.18 {
     /*public TransferData() {
         super(NAME);
@@ -65,7 +104,9 @@ public class TransferData extends SavedData {
     *///?}
 
     public static TransferData get(MinecraftServer server) {
-        //? if >=1.21.1 {
+        //? if >=1.21.5 {
+        /*return server.overworld().getDataStorage().computeIfAbsent(TYPE);
+        *///?} else if >=1.21.1 {
         /*return server.overworld().getDataStorage().computeIfAbsent(
                 new SavedData.Factory<>(TransferData::new, TransferData::load, null), NAME);
         *///?} else if >=1.18 {
@@ -97,6 +138,7 @@ public class TransferData extends SavedData {
         }
     }
 
+    //? if <1.21.5 {
     private static ResourceLocation rl(String s) {
         //? if >=1.21.1 {
         /*return ResourceLocation.parse(s);
@@ -165,4 +207,5 @@ public class TransferData extends SavedData {
         tag.put("targets", list);
         return tag;
     }
+    //?}
 }

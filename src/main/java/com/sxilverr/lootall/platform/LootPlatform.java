@@ -17,7 +17,9 @@ public abstract class LootPlatform {
     public abstract boolean hasLootTable(RandomizableContainerBlockEntity be);
 
     public boolean hasLootTable(AbstractMinecartContainer cart) {
-        //? if >=1.19 {
+        //? if >=1.21.11 {
+        /*return cart.getContainerLootTable() != null;
+        *///?} else if >=1.19 {
         return cart.getLootTable() != null;
         //?} else {
         /*return false;*/

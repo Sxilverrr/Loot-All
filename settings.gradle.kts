@@ -19,10 +19,10 @@ stonecutter {
     kotlinController = true
     create(rootProject) {
 
-        versions("1.20.1", "1.21.1", "1.19.2", "1.18.2", "1.16.5")
+        versions("1.20.1", "1.21.1", "1.21.11", "1.19.2", "1.18.2", "1.16.5")
         branch("forge")    { versions("1.16.5", "1.18.2", "1.19.2", "1.20.1") }
-        branch("neoforge") { versions("1.21.1") }
-        branch("fabric")   { versions("1.20.1", "1.21.1") }
+        branch("neoforge") { versions("1.21.1", "1.21.11") }
+        branch("fabric")   { versions("1.20.1", "1.21.1", "1.21.11") }
     }
 }
 

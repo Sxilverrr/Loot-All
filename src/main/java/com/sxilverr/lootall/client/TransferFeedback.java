@@ -52,11 +52,19 @@ public final class TransferFeedback {
             Component line = Text.translatable("message.lootall.transferred", transfer);
             float scale = 0.75F;
             float lineWidth = mc.font.width(line) * scale;
+            //? if >=1.21.6 {
+            /*graphics.pose().pushMatrix();
+            graphics.pose().translate((width - lineWidth) / 2.0F, messageY + 11.0F);
+            graphics.pose().scale(scale, scale);
+            graphics.drawString(mc.font, line, 0, 0, color, true);
+            graphics.pose().popMatrix();
+            *///?} else {
             graphics.pose().pushPose();
             graphics.pose().translate((width - lineWidth) / 2.0F, messageY + 11.0F, 0.0F);
             graphics.pose().scale(scale, scale, 1.0F);
             graphics.drawString(mc.font, line, 0, 0, color, true);
             graphics.pose().popPose();
+            //?}
         }
     }
     //?} else {

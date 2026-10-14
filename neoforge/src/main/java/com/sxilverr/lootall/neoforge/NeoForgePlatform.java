@@ -1,15 +1,8 @@
 package com.sxilverr.lootall.neoforge;
 
 import com.sxilverr.lootall.Compat;
-import com.sxilverr.lootall.Text;
-import com.sxilverr.lootall.compat.AppliedEnergisticsCompat;
 import com.sxilverr.lootall.compat.CuriosCompat;
 import com.sxilverr.lootall.compat.LootrCompat;
-import com.sxilverr.lootall.compat.MekanismCompat;
-import com.sxilverr.lootall.compat.PrettyPipesCompat;
-import com.sxilverr.lootall.compat.ProjectECompat;
-import com.sxilverr.lootall.compat.RefinedStorageCompat;
-import com.sxilverr.lootall.compat.SimpleStorageNetworkCompat;
 import com.sxilverr.lootall.compat.TomsStorageCompat;
 import com.sxilverr.lootall.network.LootFeedbackPacket;
 import com.sxilverr.lootall.platform.LootPlatform;
@@ -34,16 +27,31 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Optional;
+//? if >=1.21.11 {
+/*import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+*///?} else {
+import com.sxilverr.lootall.Text;
+import com.sxilverr.lootall.compat.AppliedEnergisticsCompat;
+import com.sxilverr.lootall.compat.MekanismCompat;
+import com.sxilverr.lootall.compat.PrettyPipesCompat;
+import com.sxilverr.lootall.compat.ProjectECompat;
+import com.sxilverr.lootall.compat.RefinedStorageCompat;
+import com.sxilverr.lootall.compat.SimpleStorageNetworkCompat;
+//?}
 
 public final class NeoForgePlatform extends LootPlatform {
     private static final boolean LOOTR = ModList.get().isLoaded("lootr");
+    private static final boolean TOMS = ModList.get().isLoaded("toms_storage");
+    //? if <1.21.11 {
     private static final boolean RS = ModList.get().isLoaded("refinedstorage");
     private static final boolean PE = ModList.get().isLoaded("projecte");
     private static final boolean AE2 = ModList.get().isLoaded("ae2");
     private static final boolean MEK = ModList.get().isLoaded("mekanism");
-    private static final boolean TOMS = ModList.get().isLoaded("toms_storage");
     private static final boolean SSN = ModList.get().isLoaded("storagenetwork");
     private static final boolean PIPES = ModList.get().isLoaded("prettypipes");
+    //?}
 
     @Override
     public boolean hasLootTable(RandomizableContainerBlockEntity be) {
@@ -82,16 +90,19 @@ public final class NeoForgePlatform extends LootPlatform {
 
     @Override
     public ResolvedSink blockSink(ServerPlayer player, ServerLevel level, BlockPos pos, boolean chunkReady) {
+        //? if <1.21.11 {
         if (RS) {
             LootSink rsSink = RefinedStorageCompat.blockSink(level, pos);
             if (rsSink != null) {
                 return new ResolvedSink(rsSink, level.getBlockState(pos).getBlock().getName());
             }
         }
+        //?}
         if (!chunkReady) {
             return null;
         }
         Component blockName = level.getBlockState(pos).getBlock().getName();
+        //? if <1.21.11 {
         if (PE && ProjectECompat.isTransmutationTable(level.getBlockState(pos))) {
             LootSink emcSink = ProjectECompat.personalEmcSink(player);
             if (emcSink != null) {
@@ -110,12 +121,14 @@ public final class NeoForgePlatform extends LootPlatform {
                 return new ResolvedSink(mekSink, blockName);
             }
         }
+        //?}
         if (TOMS) {
             LootSink tomsSink = TomsStorageCompat.blockSink(level, pos);
             if (tomsSink != null) {
                 return new ResolvedSink(tomsSink, blockName);
             }
         }
+        //? if <1.21.11 {
         if (SSN) {
             LootSink ssnSink = SimpleStorageNetworkCompat.blockSink(level, pos);
             if (ssnSink != null) {
@@ -128,6 +141,7 @@ public final class NeoForgePlatform extends LootPlatform {
                 return new ResolvedSink(pipesSink, blockName);
             }
         }
+        //?}
         BlockEntity be = level.getBlockEntity(pos);
         IItemHandler handler = be == null ? null : findHandler(be);
         if (handler == null) {
@@ -138,6 +152,7 @@ public final class NeoForgePlatform extends LootPlatform {
 
     @Override
     public ResolvedSink itemSink(ServerPlayer player, Item item) {
+        //? if <1.21.11 {
         if (RS) {
             ItemStack networkStack = findPlayerStack(player, item);
             if (networkStack != null && RefinedStorageCompat.isNetworkItem(networkStack)) {
@@ -172,6 +187,7 @@ public final class NeoForgePlatform extends LootPlatform {
                 }
             }
         }
+        //?}
         IItemHandler handler = resolveItemHandler(player, item);
         if (handler == null) {
             return null;
@@ -182,6 +198,7 @@ public final class NeoForgePlatform extends LootPlatform {
 
     @Override
     public boolean canTargetBlock(ServerLevel level, BlockPos pos) {
+        //? if <1.21.11 {
         if (RS && RefinedStorageCompat.blockSink(level, pos) != null) {
             return true;
         }
@@ -194,21 +211,25 @@ public final class NeoForgePlatform extends LootPlatform {
         if (MEK && MekanismCompat.blockSink(level, pos) != null) {
             return true;
         }
+        //?}
         if (TOMS && TomsStorageCompat.blockSink(level, pos) != null) {
             return true;
         }
+        //? if <1.21.11 {
         if (SSN && SimpleStorageNetworkCompat.blockSink(level, pos) != null) {
             return true;
         }
         if (PIPES && PrettyPipesCompat.blockSink(level, pos) != null) {
             return true;
         }
+        //?}
         BlockEntity be = level.getBlockEntity(pos);
         return be != null && findHandler(be) != null;
     }
 
     @Override
     public boolean canTargetItem(ServerPlayer player, Item item) {
+        //? if <1.21.11 {
         if (RS) {
             ItemStack stack = findPlayerStack(player, item);
             if (stack != null && RefinedStorageCompat.isNetworkItem(stack)) {
@@ -230,6 +251,7 @@ public final class NeoForgePlatform extends LootPlatform {
                 return true;
             }
         }
+        //?}
         return resolveItemHandler(player, item) != null;
     }
 
@@ -241,6 +263,7 @@ public final class NeoForgePlatform extends LootPlatform {
         return handler;
     }
 
+    //? if <1.21.11 {
     private static ItemStack findPlayerStack(ServerPlayer player, Item item) {
         Inventory inventory = Compat.inventory(player);
         for (int i = 0; i < inventory.getContainerSize(); i++) {
@@ -251,13 +274,14 @@ public final class NeoForgePlatform extends LootPlatform {
         }
         return null;
     }
+    //?}
 
     private static IItemHandler inventoryItemHandler(ServerPlayer player, Item item) {
         Inventory inventory = Compat.inventory(player);
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
             if (!stack.isEmpty() && stack.getItem() == item) {
-                IItemHandler handler = stack.getCapability(Capabilities.ItemHandler.ITEM);
+                IItemHandler handler = itemHandler(stack);
                 if (handler != null) {
                     return handler;
                 }
@@ -272,16 +296,34 @@ public final class NeoForgePlatform extends LootPlatform {
             return null;
         }
         BlockPos pos = be.getBlockPos();
-        IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
+        IItemHandler handler = blockHandler(level, pos, null);
         if (handler != null) {
             return handler;
         }
         for (Direction direction : Direction.values()) {
-            handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, direction);
+            handler = blockHandler(level, pos, direction);
             if (handler != null) {
                 return handler;
             }
         }
         return null;
+    }
+
+    private static IItemHandler blockHandler(Level level, BlockPos pos, Direction side) {
+        //? if >=1.21.11 {
+        /*ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, pos, side);
+        return handler == null ? null : IItemHandler.of(handler);
+        *///?} else {
+        return level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
+        //?}
+    }
+
+    public static IItemHandler itemHandler(ItemStack stack) {
+        //? if >=1.21.11 {
+        /*ResourceHandler<ItemResource> handler = ItemAccess.forStack(stack).getCapability(Capabilities.Item.ITEM);
+        return handler == null ? null : IItemHandler.of(handler);
+        *///?} else {
+        return stack.getCapability(Capabilities.ItemHandler.ITEM);
+        //?}
     }
 }

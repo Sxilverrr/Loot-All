@@ -1,10 +1,16 @@
 plugins {
     id("dev.kikugie.stonecutter")
-    id("dev.architectury.loom") version "1.9.436" apply false
-    id("architectury-plugin") version "3.4.164" apply false
-    id("com.gradleup.shadow") version "8.3.5" apply false
+    id("dev.architectury.loom") version "1.17.493" apply false
+    id("architectury-plugin") version "3.5.168" apply false
+    id("com.gradleup.shadow") version "9.0.0" apply false
 }
 stonecutter active "1.20.1" /* [SC] DO NOT EDIT */
+
+stonecutter parameters {
+    val v1_21_11 = eval(metadata.version, ">=1.21.11")
+    replacement(v1_21_11, "ResourceLocation", "Identifier")
+    replacement(v1_21_11, "vehicle.AbstractMinecartContainer", "vehicle.minecart.AbstractMinecartContainer")
+}
 
 stonecutter registerChiseled tasks.register("chiseledBuild", stonecutter.chiseled) {
     group = "project"

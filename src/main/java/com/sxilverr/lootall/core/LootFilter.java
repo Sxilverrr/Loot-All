@@ -14,17 +14,23 @@ import net.minecraft.tags.TagKey;
 /*import net.minecraft.tags.SerializationTags;
 import net.minecraft.tags.Tag;*/
 //?}
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+//? if >=1.21.11 {
+/*import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+*///?} else {
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.FishingRodItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.TridentItem;
+//?}
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -109,7 +115,7 @@ public final class LootFilter {
             }
         }
 
-        if (isGear(stack.getItem())) {
+        if (isGear(stack)) {
             if (LootConfig.skipArmorAndTools) {
                 return true;
             }
@@ -164,7 +170,14 @@ public final class LootFilter {
         return false;
     }
 
-    private static boolean isGear(Item item) {
+    //? if >=1.21.11 {
+    /*private static boolean isGear(ItemStack stack) {
+        return stack.isDamageableItem() || stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
+                .modifiers().stream().anyMatch(entry -> entry.attribute().is(Attributes.ARMOR));
+    }
+    *///?} else {
+    private static boolean isGear(ItemStack stack) {
+        Item item = stack.getItem();
         return item instanceof ArmorItem
                 || item instanceof ElytraItem
                 || item instanceof TieredItem
@@ -175,4 +188,5 @@ public final class LootFilter {
                 || item instanceof FishingRodItem
                 || item instanceof ShearsItem;
     }
+    //?}
 }

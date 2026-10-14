@@ -1,10 +1,10 @@
 package com.sxilverr.lootall.compat;
 
+import com.sxilverr.lootall.neoforge.NeoForgePlatform;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 
 import java.lang.reflect.Method;
@@ -49,7 +49,7 @@ public class CuriosCompat {
                 for (int i = 0; i < stacks.getSlots(); i++) {
                     ItemStack stack = stacks.getStackInSlot(i);
                     if (!stack.isEmpty() && stack.getItem() == item) {
-                        IItemHandler handler = stack.getCapability(Capabilities.ItemHandler.ITEM);
+                        IItemHandler handler = NeoForgePlatform.itemHandler(stack);
                         if (handler != null) {
                             return handler;
                         }
