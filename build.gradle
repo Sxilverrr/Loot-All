@@ -11,9 +11,9 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 
-version = '1.3.0'
-group = 'com.cole.lootall'
-archivesBaseName = 'lootall-1.12.2'
+version = '1.4.0'
+group = 'com.sxilverr.lootall'
+archivesBaseName = 'lootall'
 
 sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'
 
@@ -34,8 +34,16 @@ minecraft {
     }
 }
 
+repositories {
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
 dependencies {
     minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
+    compileOnly fg.deobf('maven.modrinth:lootr:fTrJqmfv')
 }
 
 processResources {
@@ -52,6 +60,7 @@ processResources {
 }
 
 jar {
+    archiveName = "lootall-forge-${version}-1.12.2.jar"
     manifest {
         attributes([
             'Specification-Title'    : 'lootall',

@@ -1,5 +1,6 @@
 key.categories.lootall=Loot All
 key.lootall.loot_all=Loot Nearby Containers
+key.lootall.loot_history=Loot History
 key.lootall.set_transfer_target=Set Transfer Target
 message.lootall.looted=Looted %1$s %2$s from %3$s %4$s
 message.lootall.item=item
@@ -14,4 +15,10 @@ message.lootall.target_cleared=Transfer target cleared
 message.lootall.target_invalid=That block can't receive items
 message.lootall.item_target_invalid=That item can't store loot
 message.lootall.no_stage=You haven't unlocked this ability yet
+screen.lootall.history=Loot History
+screen.lootall.history.empty=Nothing looted yet
+screen.lootall.history.auto=%1$s (auto)
+screen.lootall.history.seconds=%1$ss ago
+screen.lootall.history.minutes=%1$sm ago
+screen.lootall.history.hours=%1$sh ago
 name.lootall.me_network=ME Network
