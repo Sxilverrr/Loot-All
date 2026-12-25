@@ -1,10 +1,13 @@
 package com.sxilverr.lootall.neoforge;
 
 import com.sxilverr.lootall.Compat;
+import com.sxilverr.lootall.Config;
 import com.sxilverr.lootall.compat.CuriosCompat;
 import com.sxilverr.lootall.compat.LootrCompat;
 import com.sxilverr.lootall.compat.TomsStorageCompat;
+import com.sxilverr.lootall.core.LootRecord;
 import com.sxilverr.lootall.network.LootFeedbackPacket;
+import com.sxilverr.lootall.network.LootHistoryPacket;
 import com.sxilverr.lootall.platform.LootPlatform;
 import com.sxilverr.lootall.server.TransferService.LootSink;
 import com.sxilverr.lootall.server.TransferService.ResolvedSink;
@@ -13,8 +16,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -64,8 +67,8 @@ public final class NeoForgePlatform extends LootPlatform {
     }
 
     @Override
-    public boolean isLootr(AbstractMinecartContainer cart) {
-        return LOOTR && LootrCompat.isLootrCart(cart);
+    public boolean isLootr(Entity entity) {
+        return LOOTR && LootrCompat.isLootrEntity(entity);
     }
 
     @Override
@@ -74,8 +77,8 @@ public final class NeoForgePlatform extends LootPlatform {
     }
 
     @Override
-    public int lootLootr(ServerPlayer player, AbstractMinecartContainer cart) {
-        return LootrCompat.lootCart(player, cart);
+    public int lootLootr(ServerPlayer player, Entity entity) {
+        return LootrCompat.lootEntity(player, entity);
     }
 
     @Override
@@ -86,6 +89,16 @@ public final class NeoForgePlatform extends LootPlatform {
     @Override
     public void sendFeedback(ServerPlayer player, Component message, Component transfer) {
         PacketDistributor.sendToPlayer(player, new LootFeedbackPacket(message, Optional.ofNullable(transfer)));
+    }
+
+    @Override
+    public void setHistoryDarkMode(boolean dark) {
+        Config.setHistoryDarkMode(dark);
+    }
+
+    @Override
+    public void sendHistory(ServerPlayer player, LootRecord record) {
+        PacketDistributor.sendToPlayer(player, new LootHistoryPacket(record));
     }
 
     @Override

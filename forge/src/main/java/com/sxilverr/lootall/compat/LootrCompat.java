@@ -6,7 +6,7 @@ import com.sxilverr.lootall.network.RefreshBlockPacket;
 import com.sxilverr.lootall.server.LootAllHandler;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
@@ -34,8 +34,8 @@ public class LootrCompat {
         //?}
     }
 
-    public static boolean isLootrCart(AbstractMinecartContainer cart) {
-        return cart instanceof LootrChestMinecartEntity;
+    public static boolean isLootrEntity(Entity entity) {
+        return entity instanceof LootrChestMinecartEntity;
     }
 
     public static int lootContainer(ServerPlayer player, BlockEntity be) {
@@ -80,17 +80,17 @@ public class LootrCompat {
         return looted;
     }
 
-    public static int lootCart(ServerPlayer player, AbstractMinecartContainer cart) {
-        if (!(cart instanceof LootrChestMinecartEntity)) {
+    public static int lootEntity(ServerPlayer player, Entity entity) {
+        if (!(entity instanceof LootrChestMinecartEntity)) {
             return -1;
         }
-        LootrChestMinecartEntity lootrCart = (LootrChestMinecartEntity) cart;
+        LootrChestMinecartEntity lootrCart = (LootrChestMinecartEntity) entity;
         //? if >=1.18 {
         ILootrInventory inventory = DataStorage.getInventory(
-                Compat.level(cart), lootrCart, player, lootrCart::addLoot);
+                Compat.level(entity), lootrCart, player, lootrCart::addLoot);
         //?} else {
         /*SpecialChestInventory inventory = DataStorage.getInventory(
-                Compat.level(cart), lootrCart, player, lootrCart::addLoot, cart.blockPosition());
+                Compat.level(entity), lootrCart, player, lootrCart::addLoot, entity.blockPosition());
         *///?}
         if (inventory == null) {
             return -1;

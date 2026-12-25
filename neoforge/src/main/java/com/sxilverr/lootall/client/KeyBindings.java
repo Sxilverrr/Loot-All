@@ -37,12 +37,20 @@ public class KeyBindings {
             GLFW.GLFW_KEY_EQUAL,
             CATEGORY);
 
+    public static final KeyMapping LOOT_HISTORY = new KeyMapping(
+            "key.lootall.loot_history",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_X,
+            CATEGORY);
+
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         //? if >=1.21.9 {
         /*event.registerCategory(CATEGORY);
         *///?}
         event.register(LOOT_ALL);
+        event.register(LOOT_HISTORY);
         if (Config.transferEnabledForRegistration()) {
             event.register(SET_TRANSFER_TARGET);
         }

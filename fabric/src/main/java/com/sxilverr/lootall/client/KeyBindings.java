@@ -19,8 +19,15 @@ public final class KeyBindings {
 
     public static KeyMapping LOOT_ALL;
     public static KeyMapping SET_TRANSFER_TARGET;
+    public static KeyMapping LOOT_HISTORY;
+    public static boolean historyPressed;
 
     private KeyBindings() {
+    }
+
+    public static boolean isHistoryKey(InputConstants.Key key) {
+        return LOOT_HISTORY != null && !LOOT_HISTORY.isUnbound()
+                && KeyBindingHelper.getBoundKeyOf(LOOT_HISTORY).equals(key);
     }
 
     public static void register() {
@@ -28,6 +35,11 @@ public final class KeyBindings {
                 "key.lootall.loot_all",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_MINUS,
+                CATEGORY));
+        LOOT_HISTORY = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.lootall.loot_history",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_X,
                 CATEGORY));
         if (Config.transferEnabledForRegistration()) {
             SET_TRANSFER_TARGET = KeyBindingHelper.registerKeyBinding(new KeyMapping(

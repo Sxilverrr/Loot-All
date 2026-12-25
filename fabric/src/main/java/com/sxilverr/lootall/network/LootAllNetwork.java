@@ -1,6 +1,7 @@
 package com.sxilverr.lootall.network;
 
 import com.sxilverr.lootall.Config;
+import com.sxilverr.lootall.core.LootRecord;
 import com.sxilverr.lootall.server.LootAllHandler;
 import com.sxilverr.lootall.server.TransferService;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -27,6 +28,7 @@ public final class LootAllNetwork {
     public static final ResourceLocation SET_BLOCK_TARGET = rl("set_block_target");
     public static final ResourceLocation CLEAR_TARGET = rl("clear_target");
     public static final ResourceLocation LOOT_FEEDBACK = rl("loot_feedback");
+    public static final ResourceLocation LOOT_HISTORY = rl("loot_history");
 
     private LootAllNetwork() {
     }
@@ -45,6 +47,7 @@ public final class LootAllNetwork {
         PayloadTypeRegistry.playC2S().register(SetBlockPayload.TYPE, SetBlockPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ClearPayload.TYPE, ClearPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(LootFeedbackPayload.TYPE, LootFeedbackPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(LootHistoryPayload.TYPE, LootHistoryPayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(LootAllPayload.TYPE, (payload, context) ->
                 LootAllHandler.lootAll(context.player()));
@@ -56,6 +59,10 @@ public final class LootAllNetwork {
 
     public static void sendFeedback(ServerPlayer player, Component message, Optional<Component> transfer) {
         ServerPlayNetworking.send(player, new LootFeedbackPayload(message, transfer));
+    }
+
+    public static void sendHistory(ServerPlayer player, LootRecord record) {
+        ServerPlayNetworking.send(player, new LootHistoryPayload(record));
     }
 
     public record LootAllPayload() implements CustomPacketPayload {
@@ -103,6 +110,18 @@ public final class LootAllNetwork {
             return TYPE;
         }
     }
+
+    public record LootHistoryPayload(LootRecord record) implements CustomPacketPayload {
+        public static final Type<LootHistoryPayload> TYPE = new Type<>(LOOT_HISTORY);
+        public static final StreamCodec<RegistryFriendlyByteBuf, LootHistoryPayload> CODEC = StreamCodec.of(
+                (buf, payload) -> payload.record.write(buf),
+                buf -> new LootHistoryPayload(LootRecord.read(buf)));
+
+        @Override
+        public Type<LootHistoryPayload> type() {
+            return TYPE;
+        }
+    }
     *///?} else {
     public static void registerServer() {
         ServerPlayNetworking.registerGlobalReceiver(LOOT_ALL, (server, player, handler, buf, responseSender) ->
@@ -121,6 +140,12 @@ public final class LootAllNetwork {
         buf.writeBoolean(transfer.isPresent());
         transfer.ifPresent(buf::writeComponent);
         ServerPlayNetworking.send(player, LOOT_FEEDBACK, buf);
+    }
+
+    public static void sendHistory(ServerPlayer player, LootRecord record) {
+        FriendlyByteBuf buf = PacketByteBufs.create();
+        record.write(buf);
+        ServerPlayNetworking.send(player, LOOT_HISTORY, buf);
     }
     //?}
 }

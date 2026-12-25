@@ -16,11 +16,14 @@
     "client": ["com.sxilverr.lootall.fabric.LootAllFabricClient"],
     "modmenu": ["com.sxilverr.lootall.fabric.ModMenuIntegration"]
   },
-  "mixins": ["lootall.mixins.json"],
+  "mixins": ["lootall.mixins.json", "lootall-common.mixins.json"],
   "depends": {
     "fabricloader": ">=0.15.0",
     "fabric-api": "*",
     "minecraft": "${minecraft}"
+  },
+  "breaks": {
+    "lootr": "${lootr_breaks}"
   },
   "suggests": {
     "modmenu": "*",

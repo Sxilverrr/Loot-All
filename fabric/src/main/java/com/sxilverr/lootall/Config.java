@@ -28,8 +28,10 @@ public final class Config {
     public static final class Data {
         public int range = 20;
         public boolean includeMinecarts = true;
+        public boolean includeItemFrames = true;
         public boolean feedbackMessage = true;
         public boolean playSound = true;
+        public boolean historyDarkMode = false;
         public boolean excludeBlockedContainers = false;
         public boolean autoLooting = false;
         public int autoLootingTimer = 20;
@@ -70,6 +72,11 @@ public final class Config {
         bake();
     }
 
+    public static void setHistoryDarkMode(boolean dark) {
+        data.historyDarkMode = dark;
+        persist();
+    }
+
     public static void persist() {
         save();
         bake();
@@ -94,8 +101,10 @@ public final class Config {
         }
         LootConfig.range = Mth.clamp(data.range, 1, 5000);
         LootConfig.includeMinecarts = data.includeMinecarts;
+        LootConfig.includeItemFrames = data.includeItemFrames;
         LootConfig.feedbackMessage = data.feedbackMessage;
         LootConfig.playSound = data.playSound;
+        LootConfig.historyDarkMode = data.historyDarkMode;
         LootConfig.excludeBlockedContainers = data.excludeBlockedContainers;
         LootConfig.autoLooting = data.autoLooting;
         LootConfig.autoLootingTimer = Mth.clamp(data.autoLootingTimer, 1, 3600);

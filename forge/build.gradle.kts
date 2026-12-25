@@ -112,6 +112,7 @@ dependencies {
 loom {
     forge {
         accessTransformer(file("../../src/main/resources/accesstransformers/$atFile"))
+        mixinConfig("lootall-common.mixins.json")
     }
     runConfigs.all {
         isIdeConfigGenerated = true

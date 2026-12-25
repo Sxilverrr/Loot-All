@@ -35,10 +35,18 @@ public class KeyBindings {
             GLFW.GLFW_KEY_EQUAL,
             "key.categories.lootall");
 
+    public static final KeyMapping LOOT_HISTORY = new KeyMapping(
+            "key.lootall.loot_history",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_X,
+            "key.categories.lootall");
+
     //? if >=1.19 {
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(LOOT_ALL);
+        event.register(LOOT_HISTORY);
         if (Config.transferEnabledForRegistration()) {
             event.register(SET_TRANSFER_TARGET);
         }
@@ -48,6 +56,7 @@ public class KeyBindings {
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             ClientRegistry.registerKeyBinding(LOOT_ALL);
+            ClientRegistry.registerKeyBinding(LOOT_HISTORY);
             if (Config.transferEnabledForRegistration()) {
                 ClientRegistry.registerKeyBinding(SET_TRANSFER_TARGET);
             }

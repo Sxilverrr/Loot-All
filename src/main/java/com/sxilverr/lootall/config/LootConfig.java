@@ -8,8 +8,10 @@ public final class LootConfig {
 
     public static int range = 20;
     public static boolean includeMinecarts = true;
+    public static boolean includeItemFrames = true;
     public static boolean feedbackMessage = true;
     public static boolean playSound = true;
+    public static boolean historyDarkMode = false;
     public static boolean excludeBlockedContainers = false;
     public static boolean autoLooting = false;
     public static int autoLootingTimer = 20;

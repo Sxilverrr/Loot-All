@@ -29,12 +29,16 @@ public final class ClothConfigScreen {
                 .setSaveConsumer(v -> data.range = v).build());
         general.addEntry(eb.startBooleanToggle(Component.literal("Loot minecarts"), data.includeMinecarts)
                 .setDefaultValue(true).setSaveConsumer(v -> data.includeMinecarts = v).build());
+        general.addEntry(eb.startBooleanToggle(Component.literal("Loot item frames"), data.includeItemFrames)
+                .setDefaultValue(true).setSaveConsumer(v -> data.includeItemFrames = v).build());
         general.addEntry(eb.startBooleanToggle(Component.literal("Skip blocked containers"), data.excludeBlockedContainers)
                 .setDefaultValue(false).setSaveConsumer(v -> data.excludeBlockedContainers = v).build());
         general.addEntry(eb.startBooleanToggle(Component.literal("Show feedback message"), data.feedbackMessage)
                 .setDefaultValue(true).setSaveConsumer(v -> data.feedbackMessage = v).build());
         general.addEntry(eb.startBooleanToggle(Component.literal("Play pickup sound"), data.playSound)
                 .setDefaultValue(true).setSaveConsumer(v -> data.playSound = v).build());
+        general.addEntry(eb.startBooleanToggle(Component.literal("Dark loot history"), data.historyDarkMode)
+                .setDefaultValue(false).setSaveConsumer(v -> data.historyDarkMode = v).build());
         general.addEntry(eb.startBooleanToggle(Component.literal("Auto looting"), data.autoLooting)
                 .setDefaultValue(false).setSaveConsumer(v -> data.autoLooting = v).build());
         general.addEntry(eb.startIntField(Component.literal("Auto looting interval (seconds)"), data.autoLootingTimer)

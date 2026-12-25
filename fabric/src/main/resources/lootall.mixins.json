@@ -5,6 +5,9 @@
   "mixins": [
     "RandomizableContainerAccessor"
   ],
+  "client": [
+    "KeyMappingMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

@@ -51,7 +51,6 @@ dependencies {
     "neoForge"("net.neoforged:neoforge:${common.mod.dep("neoforge_loader")}")
 
     if (stonecutter.eval(minecraft, ">=1.21.11")) {
-        compileOnly("maven.modrinth:lootr:TBkxTN54")
         compileOnly("maven.modrinth:toms-storage:Cl6WdkOf")
     } else {
         compileOnly("org.appliedenergistics:appliedenergistics2:19.2.17")
@@ -60,7 +59,6 @@ dependencies {
         compileOnly("org.jgrapht:jgrapht-core:1.5.2")
         compileOnly("curse.maven:projecte-226410:6611984")
         compileOnly("curse.maven:refined-storage-243076:8211701")
-        compileOnly("curse.maven:lootr-361276:8333694")
         compileOnly("curse.maven:toms-storage-378609:7917007")
         compileOnly("curse.maven:simple-storage-network-268495:8175604")
     }

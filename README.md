@@ -6,7 +6,7 @@
 Press `-` and every loot container around you is emptied into your inventory, or into your storage system if you've set a transfer target.
 
 * Loots chests, barrels and any other container with a loot table, within a radius you set.
-* Works with Lootr (Forge and NeoForge).
+* Works with Lootr.
 * Auto-loot mode empties nearby containers on a timer.
 * On-screen text shows how many items you got and from how many containers.
 
@@ -38,9 +38,11 @@ Loot Transfer works with any block or item that has a standard inventory. These 
 
 * **range**: how far to search for containers (default 20).
 * **includeMinecarts**: also loot minecarts that have loot tables.
+* **includeItemFrames**: also loot item frames that generated with an item in them.
 * **autoLooting** and **autoLootingTimer**: loot nearby containers on a timer.
 * **excludeBlockedContainers**: skip chests that can't be opened.
 * **feedbackMessage** and **playSound**: turn the on-screen message and the pickup sound on or off.
+* **historyDarkMode**: use dark mode in the loot history.
 * **enableLootingTransfer**: turn the transfer system on or off.
 * **maxLootTransferDistance**, **transferRequireSameDimension**, **transferRequireLoadedChunk**: limit how far transfers can reach.
 
@@ -68,3 +70,4 @@ On Forge, you can lock Loot All's features behind stages with the [Game Stages](
 
 * `-`: loot nearby containers.
 * `=`: set or clear the transfer target.
+* `X`: open the loot history which lists what you have looted.

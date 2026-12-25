@@ -33,11 +33,15 @@ public class ClientForgeEvents {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
+            LootHistory.clear();
             return;
         }
         TransferFeedback.tick();
         while (KeyBindings.LOOT_ALL.consumeClick()) {
             send(new LootAllPacket());
+        }
+        while (KeyBindings.LOOT_HISTORY.consumeClick()) {
+            LootHistoryScreen.open(KeyBindings.LOOT_HISTORY);
         }
         if (LootConfig.enableLootingTransfer) {
             while (KeyBindings.SET_TRANSFER_TARGET.consumeClick()) {

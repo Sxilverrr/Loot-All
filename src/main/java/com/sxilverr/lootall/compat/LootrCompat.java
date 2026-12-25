@@ -1,13 +1,14 @@
 package com.sxilverr.lootall.compat;
 
-import com.sxilverr.lootall.server.LootAllHandler;
+//? if >=1.21 {
+/*import com.sxilverr.lootall.server.LootAllHandler;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import noobanidus.mods.lootr.common.api.LootrAPI;
 import noobanidus.mods.lootr.common.api.data.ILootrInfoProvider;
 import noobanidus.mods.lootr.common.api.data.blockentity.ILootrBlockEntity;
-import noobanidus.mods.lootr.common.api.data.entity.ILootrCart;
 import noobanidus.mods.lootr.common.api.data.inventory.ILootrInventory;
 
 public class LootrCompat {
@@ -15,8 +16,8 @@ public class LootrCompat {
         return be instanceof ILootrBlockEntity;
     }
 
-    public static boolean isLootrCart(AbstractMinecartContainer cart) {
-        return cart instanceof ILootrCart;
+    public static boolean isLootrEntity(Entity entity) {
+        return entity instanceof ILootrInfoProvider;
     }
 
     public static int lootContainer(ServerPlayer player, BlockEntity be) {
@@ -26,8 +27,8 @@ public class LootrCompat {
         return loot(player, provider);
     }
 
-    public static int lootCart(ServerPlayer player, AbstractMinecartContainer cart) {
-        if (!(cart instanceof ILootrCart provider)) {
+    public static int lootEntity(ServerPlayer player, Entity entity) {
+        if (!(entity instanceof ILootrInfoProvider provider)) {
             return -1;
         }
         return loot(player, provider);
@@ -39,8 +40,13 @@ public class LootrCompat {
             return -1;
         }
         int looted = LootAllHandler.drain(player, inventory);
+        if (looted == 0 && provider instanceof ItemFrame) {
+            return 0;
+        }
         inventory.setChanged();
+        provider.addOpener(player);
         provider.performOpen(player);
         return looted;
     }
 }
+*///?}

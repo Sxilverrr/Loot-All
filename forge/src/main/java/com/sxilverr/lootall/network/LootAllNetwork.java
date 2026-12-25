@@ -1,6 +1,7 @@
 package com.sxilverr.lootall.network;
 
 import com.sxilverr.lootall.Config;
+import com.sxilverr.lootall.core.LootRecord;
 
 import net.minecraft.resources.ResourceLocation;
 //? if >=1.17 {
@@ -38,6 +39,9 @@ public class LootAllNetwork {
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(5, RefreshBlockPacket.class,
                 RefreshBlockPacket::encode, RefreshBlockPacket::decode, RefreshBlockPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(6, LootRecord.class,
+                LootRecord::write, LootRecord::read, LootHistoryPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 }

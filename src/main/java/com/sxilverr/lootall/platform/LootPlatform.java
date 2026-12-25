@@ -1,10 +1,12 @@
 package com.sxilverr.lootall.platform;
 
+import com.sxilverr.lootall.core.LootRecord;
 import com.sxilverr.lootall.server.TransferService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +32,7 @@ public abstract class LootPlatform {
         return false;
     }
 
-    public boolean isLootr(AbstractMinecartContainer cart) {
+    public boolean isLootr(Entity entity) {
         return false;
     }
 
@@ -38,13 +40,17 @@ public abstract class LootPlatform {
         return -1;
     }
 
-    public int lootLootr(ServerPlayer player, AbstractMinecartContainer cart) {
+    public int lootLootr(ServerPlayer player, Entity entity) {
         return -1;
     }
 
     public abstract void giveItem(ServerPlayer player, ItemStack stack);
 
     public abstract void sendFeedback(ServerPlayer player, Component message, Component transfer);
+
+    public abstract void sendHistory(ServerPlayer player, LootRecord record);
+
+    public abstract void setHistoryDarkMode(boolean dark);
 
     public boolean canAutoLoot(ServerPlayer player) {
         return true;

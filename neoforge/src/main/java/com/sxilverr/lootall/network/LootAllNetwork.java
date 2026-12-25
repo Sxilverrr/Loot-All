@@ -18,5 +18,6 @@ public class LootAllNetwork {
         registrar.playToServer(ClearTargetPacket.TYPE, ClearTargetPacket.CODEC, ClearTargetPacket::handle);
         registrar.playToServer(SetItemTargetPacket.TYPE, SetItemTargetPacket.CODEC, SetItemTargetPacket::handle);
         registrar.playToClient(LootFeedbackPacket.TYPE, LootFeedbackPacket.CODEC, LootFeedbackPacket::handle);
+        registrar.playToClient(LootHistoryPacket.TYPE, LootHistoryPacket.CODEC, LootHistoryPacket::handle);
     }
 }

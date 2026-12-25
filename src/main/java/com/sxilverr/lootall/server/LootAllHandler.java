@@ -4,6 +4,8 @@ import com.sxilverr.lootall.Compat;
 import com.sxilverr.lootall.Text;
 import com.sxilverr.lootall.config.LootConfig;
 import com.sxilverr.lootall.core.LootFilter;
+import com.sxilverr.lootall.core.LootRecord;
+import com.sxilverr.lootall.mixin.ItemFrameAccessor;
 import com.sxilverr.lootall.platform.LootPlatform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -17,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.ChestBlock;
@@ -29,8 +32,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class LootAllHandler {
+    public static final String GENERATED_FRAME_TAG = "lootall.generated";
+
     private static TransferService.ResolvedSink activeSink;
     private static int transferredCount;
+    private static List<ItemStack> takenItems = new ArrayList<>();
     private static int ticks;
 
     private LootAllHandler() {
@@ -60,11 +66,15 @@ public final class LootAllHandler {
         TransferService.ResolvedSink sink = TransferService.resolveSink(player);
         activeSink = sink;
         transferredCount = 0;
+        takenItems = new ArrayList<>();
         Result result = new Result();
         try {
             lootBlocks(player, level, range, rangeSq, result);
             if (LootConfig.includeMinecarts) {
                 lootMinecarts(player, level, range, rangeSq, result);
+            }
+            if (LootConfig.includeItemFrames) {
+                lootItemFrames(player, level, range, rangeSq, result);
             }
         } finally {
             activeSink = null;
@@ -74,6 +84,10 @@ public final class LootAllHandler {
         }
         Component transferName = (sink != null && transferredCount > 0) ? sink.name() : null;
         sendFeedback(player, result, auto, transferName);
+        for (int i = 0; i < result.sources.size(); i++) {
+            LootPlatform.INSTANCE.sendHistory(player,
+                    new LootRecord(i == 0, auto, transferName, result.sources.get(i)));
+        }
     }
 
     private static void lootBlocks(ServerPlayer player, ServerLevel level, int range, double rangeSq, Result result) {
@@ -113,6 +127,7 @@ public final class LootAllHandler {
                 rc.setChanged();
                 result.containers++;
             }
+            addSource(result, level.getBlockState(be.getBlockPos()).getBlock().getName(), be.getBlockPos());
         }
     }
 
@@ -136,7 +151,49 @@ public final class LootAllHandler {
                 cart.setChanged();
                 result.containers++;
             }
+            addSource(result, cart.getName(), cart.blockPosition());
         }
+    }
+
+    private static void lootItemFrames(ServerPlayer player, ServerLevel level, int range, double rangeSq, Result result) {
+        LootPlatform platform = LootPlatform.INSTANCE;
+        AABB box = player.getBoundingBox().inflate(range);
+        List<ItemFrame> frames = level.getEntitiesOfClass(ItemFrame.class, box);
+        for (ItemFrame frame : frames) {
+            if (player.distanceToSqr(frame) > rangeSq) {
+                continue;
+            }
+            int looted = platform.isLootr(frame) ? platform.lootLootr(player, frame) : lootFrame(player, frame);
+            if (looted > 0) {
+                result.items += looted;
+                result.containers++;
+            }
+            addSource(result, frame.getType().getDescription(), frame.blockPosition());
+        }
+    }
+
+    private static void addSource(Result result, Component name, BlockPos pos) {
+        if (!takenItems.isEmpty()) {
+            result.sources.add(new LootRecord.Source(name, pos, takenItems));
+            takenItems = new ArrayList<>();
+        }
+    }
+
+    private static int lootFrame(ServerPlayer player, ItemFrame frame) {
+        if (!frame.getTags().contains(GENERATED_FRAME_TAG) || ((ItemFrameAccessor) frame).lootall$isFixed()) {
+            return 0;
+        }
+        ItemStack stack = frame.getItem().copy();
+        if (stack.isEmpty() || LootFilter.shouldSkip(stack)) {
+            return 0;
+        }
+        frame.setItem(ItemStack.EMPTY);
+        if (!frame.getItem().isEmpty()) {
+            return 0;
+        }
+        int count = stack.getCount();
+        giveOrDrop(player, stack);
+        return count;
     }
 
     private static void countLootr(Result result, int looted) {
@@ -163,6 +220,7 @@ public final class LootAllHandler {
     }
 
     public static void giveOrDrop(ServerPlayer player, ItemStack stack) {
+        takenItems.add(stack.copy());
         if (activeSink != null) {
             int before = stack.getCount();
             ItemStack remaining = activeSink.sink().insert(stack);
@@ -208,5 +266,6 @@ public final class LootAllHandler {
     private static final class Result {
         private int items;
         private int containers;
+        private final List<LootRecord.Source> sources = new ArrayList<>();
     }
 }

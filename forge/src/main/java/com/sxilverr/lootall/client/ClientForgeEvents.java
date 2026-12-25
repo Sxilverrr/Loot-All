@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
 //? if >=1.17 {
 import net.minecraftforge.client.event.ScreenEvent;
 //?} else {
@@ -27,6 +28,7 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;*/
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.lwjgl.glfw.GLFW;
 
 @Mod.EventBusSubscriber(modid = Config.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ClientForgeEvents {
@@ -37,11 +39,15 @@ public class ClientForgeEvents {
         }
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
+            LootHistory.clear();
             return;
         }
         TransferFeedback.tick();
         while (KeyBindings.LOOT_ALL.consumeClick()) {
             LootAllNetwork.CHANNEL.sendToServer(new LootAllPacket());
+        }
+        while (KeyBindings.LOOT_HISTORY.consumeClick()) {
+            LootHistoryScreen.open(KeyBindings.LOOT_HISTORY);
         }
         if (LootConfig.enableLootingTransfer) {
             while (KeyBindings.SET_TRANSFER_TARGET.consumeClick()) {
@@ -53,6 +59,20 @@ public class ClientForgeEvents {
                     LootAllNetwork.CHANNEL.sendToServer(new ClearTargetPacket());
                 }
             }
+        }
+    }
+
+    //? if >=1.19 {
+    @SubscribeEvent
+    public static void onKeyInput(InputEvent.Key event) {
+    //?} else {
+    /*@SubscribeEvent
+    public static void onKeyInput(InputEvent.KeyInputEvent event) {
+    *///?}
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.screen == null && event.getAction() == GLFW.GLFW_PRESS
+                && KeyBindings.LOOT_HISTORY.matches(event.getKey(), event.getScanCode())) {
+            LootHistoryScreen.open(KeyBindings.LOOT_HISTORY);
         }
     }
 

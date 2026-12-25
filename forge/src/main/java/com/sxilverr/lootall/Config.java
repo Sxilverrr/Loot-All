@@ -30,6 +30,10 @@ public final class Config {
             .comment("Loot nearby minecarts that have a loot table")
             .define("includeMinecarts", true);
 
+    private static final ForgeConfigSpec.BooleanValue INCLUDE_ITEM_FRAMES = BUILDER
+            .comment("Loot nearby item frames that generated with an item in them")
+            .define("includeItemFrames", true);
+
     private static final ForgeConfigSpec.BooleanValue FEEDBACK_MESSAGE = BUILDER
             .comment("Show an action bar message after looting")
             .define("feedbackMessage", true);
@@ -37,6 +41,10 @@ public final class Config {
     private static final ForgeConfigSpec.BooleanValue PLAY_SOUND = BUILDER
             .comment("Play a pickup sound after looting")
             .define("playSound", true);
+
+    private static final ForgeConfigSpec.BooleanValue HISTORY_DARK_MODE = BUILDER
+            .comment("Use dark mode in the loot history menu")
+            .define("historyDarkMode", false);
 
     private static final ForgeConfigSpec.BooleanValue EXCLUDE_BLOCKED = BUILDER
             .comment("Exclude blocked containers: skip chests that cannot be opened (A block on top)")
@@ -144,6 +152,12 @@ public final class Config {
     public static String autoLootRequiredStage;
     public static String transferRequiredStage;
 
+    public static void setHistoryDarkMode(boolean dark) {
+        LootConfig.historyDarkMode = dark;
+        HISTORY_DARK_MODE.set(dark);
+        HISTORY_DARK_MODE.save();
+    }
+
     public static boolean transferEnabledForRegistration() {
         return !SPEC.isLoaded() || ENABLE_TRANSFER.get();
     }
@@ -152,8 +166,10 @@ public final class Config {
     static void onLoad(final /*? if >=1.17 {*/ModConfigEvent/*?} else {*//*ModConfig.ModConfigEvent*//*?}*/ event) {
         LootConfig.range = RANGE.get();
         LootConfig.includeMinecarts = INCLUDE_MINECARTS.get();
+        LootConfig.includeItemFrames = INCLUDE_ITEM_FRAMES.get();
         LootConfig.feedbackMessage = FEEDBACK_MESSAGE.get();
         LootConfig.playSound = PLAY_SOUND.get();
+        LootConfig.historyDarkMode = HISTORY_DARK_MODE.get();
         LootConfig.excludeBlockedContainers = EXCLUDE_BLOCKED.get();
         LootConfig.autoLooting = AUTO_LOOTING.get();
         LootConfig.autoLootingTimer = AUTO_LOOTING_TIMER.get();

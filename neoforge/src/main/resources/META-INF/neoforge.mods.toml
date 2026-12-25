@@ -11,6 +11,9 @@ authors = "Sxilverr"
 description = "Looting made easy."
 logoFile = "icon.png"
 
+[[mixins]]
+config = "lootall-common.mixins.json"
+
 [[dependencies.${id}]]
 modId = "neoforge"
 type = "required"

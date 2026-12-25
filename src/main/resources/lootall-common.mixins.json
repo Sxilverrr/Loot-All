@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_${java}",
+  "package": "com.sxilverr.lootall.mixin",
+  "mixins": [
+    "ItemFrameAccessor",
+    "ItemFrameMixin",
+    "WorldGenRegionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

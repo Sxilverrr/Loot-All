@@ -58,6 +58,10 @@ dependencies {
         exclude(group = "net.fabricmc.fabric-api")
     }
 
+    if (stonecutter.eval(minecraft, "<1.21")) {
+        modCompileOnly("maven.modrinth:lootr:${common.mod.dep("lootr")}")
+    }
+
     commonBundle(project(common.path, "namedElements")) { isTransitive = false }
     shadowBundle(project(common.path, "transformProductionFabric")) { isTransitive = false }
 }
@@ -98,7 +102,8 @@ tasks.processResources {
         "id" to mod.id,
         "name" to mod.name,
         "version" to mod.version,
-        "minecraft" to common.mod.prop("mc_dep_fabric")
+        "minecraft" to common.mod.prop("mc_dep_fabric"),
+        "lootr_breaks" to common.mod.prop("lootr_breaks")
     )
 }
 
